@@ -246,7 +246,7 @@ export function drawMessageLine(
     let endAngle: number;
     let startAngle: number;
     if (rightAngles) {
-      p.lineTo(right, y).lineTo(right, bottom).lineTo(x, bottom);
+      p.lineTo(right, y).lineTo(right, bottom).lineTo(m.stopX, bottom);
       endAngle = Math.PI;
       startAngle = Math.PI;
     } else {
@@ -254,12 +254,12 @@ export function drawMessageLine(
       const drop = bottom - y;
       const c1: Point = [x0 + (right - x), y - drop / 2];
       const c2: Point = [right, y + drop * SELF_CURVE_C2_DROP];
-      p.curveTo(c1[0], c1[1], c2[0], c2[1], x, bottom);
-      endAngle = Math.atan2(bottom - c2[1], x - c2[0]);
+      p.curveTo(c1[0], c1[1], c2[0], c2[1], m.stopX, bottom);
+      endAngle = Math.atan2(bottom - c2[1], m.stopX - c2[0]);
       startAngle = Math.atan2(c1[1] - y, c1[0] - x0) + Math.PI;
     }
     w.leaf('path', { ...lineAttrs, d: p.done() });
-    if (end) drawHead(w, end, [x, bottom], endAngle, paint.line);
+    if (end) drawHead(w, end, [m.stopX, bottom], endAngle, paint.line);
     if (start) drawHead(w, start, [x0, y], startAngle, paint.line);
     return;
   }

@@ -152,6 +152,9 @@ class XPass {
     }
     if (s.activation === 'activate') this.activate(s.to);
     else if (s.activation === 'deactivate') this.deactivate(s.from);
+    if (s.from === s.to && s.activation && !m.cells) {
+      g.stopx = this.barBounds(to)[1];
+    }
   }
 
   /** Whether no shown column stands between `a` and `b`. */

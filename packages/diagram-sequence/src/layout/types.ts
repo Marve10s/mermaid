@@ -68,7 +68,7 @@ export interface MessageLayout {
   readonly arrow: ArrowKind;
   /** The y of the line. */
   readonly y: number;
-  /** Line start and end, arrowhead room taken off. Equal for a self message. */
+  /** Line start and end, arrowhead room taken off. */
   readonly startX: number;
   readonly stopX: number;
   /** Undefined for an empty text. */

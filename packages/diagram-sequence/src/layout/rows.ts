@@ -151,7 +151,7 @@ export class Rows {
     }
   }
 
-  private activate(actor: string, ast?: AstId, message?: AstId): void {
+  private activate(actor: string, ast?: AstId, message?: AstId, top?: number): void {
     const c = this.env.columns.get(actor);
     if (!c) return;
     const depth = this.open.filter((a) => a.actor === actor).length;
@@ -160,7 +160,7 @@ export class Rows {
       actor,
       startx: x,
       stopx: x + this.env.m.activationWidth,
-      y: this.b.y + this.env.m.activationLead,
+      y: top ?? this.b.y + this.env.m.activationLead,
       depth,
       ...(ast !== undefined ? { ast } : {}),
       ...(message !== undefined ? { message } : {}),
@@ -168,13 +168,13 @@ export class Rows {
     });
   }
 
-  private deactivate(actor: string): void {
+  private deactivate(actor: string, bottom?: number): void {
     const { m } = this.env;
     const i = this.open.map((a) => a.actor).lastIndexOf(actor);
     if (i < 0) return;
     const [a] = this.open.splice(i, 1) as [OpenBar];
-    let end = this.b.y;
-    if (a.y + m.activationMin > end) {
+    let end = bottom ?? this.b.y;
+    if (bottom === undefined && a.y + m.activationMin > end) {
       a.y = end - m.activationShortLead;
       end += m.activationShortTail;
     }
@@ -428,8 +428,13 @@ export class Rows {
       const l = layout.label;
       this.b.insert(l.x, l.y, l.x + l.width, l.y + l.height);
     }
-    if (s.activation === 'activate') this.activate(s.to, undefined, s.ast);
-    else if (s.activation === 'deactivate') this.deactivate(s.from);
+    this.messageActivations(s, layout);
+  }
+
+  private messageActivations(s: SequenceMessage, layout: MessageLayout): void {
+    const loop = this.env.m.cells ? undefined : layout.self;
+    if (s.activation === 'activate') this.activate(s.to, undefined, s.ast, loop?.bottom);
+    else if (s.activation === 'deactivate') this.deactivate(s.from, loop ? layout.y : undefined);
     if (s.central === 'to' || s.central === 'both') this.activate(s.to, undefined, s.ast);
     if (s.central === 'from' || s.central === 'both') this.activate(s.from, undefined, s.ast);
   }

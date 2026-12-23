@@ -354,7 +354,7 @@ sequenceDiagram
     John-->>-Alice: Great!
 ```
 
-Activations can be stacked for same actor:
+You can stack activations on the same actor:
 
 ```mermaid-example
 sequenceDiagram
@@ -362,6 +362,16 @@ sequenceDiagram
     Alice->>+John: John, can you hear me?
     John-->>-Alice: Hi Alice, I can hear you!
     John-->>-Alice: I feel great!
+```
+
+A self-call with `+` opens a nested activation where the arrow ends. A self-call with `-` closes it where the return arrow starts.
+
+```mermaid-example
+sequenceDiagram
+    Alice->>+Bob: Request
+    Bob->>+Bob: Call
+    Bob-->>-Bob: Return
+    Bob-->>-Alice: Response
 ```
 
 ## Notes

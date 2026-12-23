@@ -141,9 +141,9 @@ describe('messageAlign and noteAlign (#1241)', () => {
 });
 
 describe('arrowheads and autonumber alignment (mermaid-js/mermaid-v13#1728, D924)', () => {
-  async function renderClassic(source: string): Promise<string> {
+  async function renderClassic(source: string, rightAngles = false): Promise<string> {
     const theme = createTheme(await loadTheme('classic'), { diagram: diagramTheme });
-    const config = {} as unknown as ResolvedConfig;
+    const config = { sequence: { rightAngles } } as unknown as ResolvedConfig;
     const { model } = parseSequence(source);
     const ctx = {
       config,
@@ -158,6 +158,36 @@ describe('arrowheads and autonumber alignment (mermaid-js/mermaid-v13#1728, D924
     renderSequence(model, layout, ctx, w);
     return w.finish();
   }
+
+  it.each([false, true])(
+    'joins self calls to nested activations with rightAngles=%s (#7137)',
+    async (rightAngles) => {
+      const svg = await renderClassic(
+        'sequenceDiagram\nA->>+B: request\nB->>+B: call\nB-->>-B: return\nB-->>-A: response',
+        rightAngles
+      );
+      const bars = [
+        ...svg.matchAll(
+          /<rect class="activation\d"[^>]* x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g
+        ),
+      ];
+      const [outer, inner] = bars.map((bar) => ({
+        right: Number(bar[1]) + Number(bar[3]),
+        top: Number(bar[2]),
+        bottom: Number(bar[2]) + Number(bar[4]),
+      }));
+      const paths = [...svg.matchAll(/<path class="messageLine\d"[^>]* d="([^"]+)"/g)].map((path) =>
+        path[1]!.match(/-?[\d.]+/g)!.map(Number)
+      );
+      expect(paths).toHaveLength(2);
+      expect(paths[0]![0]).toBeCloseTo(outer!.right);
+      expect(paths[0]!.at(-2)).toBeCloseTo(inner!.right);
+      expect(paths[0]!.at(-1)).toBeCloseTo(inner!.top);
+      expect(paths[1]![0]).toBeCloseTo(inner!.right);
+      expect(paths[1]![1]).toBeCloseTo(inner!.bottom);
+      expect(paths[1]!.at(-2)).toBeCloseTo(outer!.right);
+    }
+  );
 
   it('draws symmetric standard arrowheads for both LTR and RTL messages', async () => {
     const svg = await renderClassic('sequenceDiagram\n  A->>B: ltr\n  B-->>A: rtl');
